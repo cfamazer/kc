@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>亚马逊补货系统</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="top-bar">
+    <div class="logo">Amazon Replenish</div>
+    <nav class="top-actions">
+      <button class="ghost-btn">帮助</button>
+      <button class="primary-btn">保存方案</button>
+    </nav>
+  </header>
+
+  <main class="page">
+    <section class="intro">
+      <h1>亚马逊补货系统</h1>
+      <p>上传库存表格后，系统会根据默认的生产、上架、安全与紧急阈值自动计算补货数量，并提示紧急程度。</p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>1. 上传库存表格</h2>
+        <div class="panel-actions">
+          <a class="link-btn" download="amazon-replenish-template.csv" href="data:text/csv;charset=utf-8,店铺,产品名,尺寸,周销量,总库存,当前可售数量,在途%0AUS,Protein Bottle,500ml,210,820,420,180">下载模板</a>
+          <label class="upload-btn">
+            上传 CSV
+            <input id="file-input" type="file" accept=".csv" />
+          </label>
+        </div>
+      </div>
+      <p class="helper">支持 CSV 格式，字段顺序：店铺、产品名、尺寸、周销量、总库存、当前可售数量、在途。</p>
+      <div class="table-wrapper">
+        <table class="inventory-table">
+          <thead>
+            <tr>
+              <th>店铺</th>
+              <th>产品名</th>
+              <th>尺寸</th>
+              <th>周销量</th>
+              <th>总库存</th>
+              <th>当前可售数量</th>
+              <th>在途</th>
+              <th>覆盖天数</th>
+              <th>补货数量</th>
+              <th>状态</th>
+            </tr>
+          </thead>
+          <tbody id="inventory-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>2. 补货参数设置</h2>
+        <button class="ghost-btn" id="reset-btn">恢复默认</button>
+      </div>
+      <div class="settings-grid">
+        <label class="field">
+          <span>生产天数</span>
+          <input type="number" id="production-days" value="7" min="0" />
+        </label>
+        <label class="field">
+          <span>上架天数</span>
+          <input type="number" id="listing-days" value="12" min="0" />
+        </label>
+        <label class="field">
+          <span>安全天数</span>
+          <input type="number" id="safety-days" value="21" min="0" />
+        </label>
+        <label class="field">
+          <span>安全件数</span>
+          <input type="number" id="safety-units" value="0" min="0" />
+        </label>
+        <label class="field">
+          <span>紧急阈值（天）</span>
+          <input type="number" id="urgent-threshold" value="3" min="0" />
+        </label>
+      </div>
+      <div class="formula">
+        <h3>计算逻辑</h3>
+        <ul>
+          <li>每日销量 = 周销量 ÷ 7</li>
+          <li>覆盖天数 = (当前可售数量 + 在途) ÷ 每日销量</li>
+          <li>补货目标 = 每日销量 × (生产天数 + 上架天数 + 安全天数) + 安全件数</li>
+          <li>补货数量 = max(0, 补货目标 - 当前可售数量 - 在途)</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">Amazon Replenish · 数据仅用于本地计算</footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
